@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎉 YOU WON! 🎉</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFD700;
+    --gold-dark: #FFA500;
+    --gold-light: #FFF3B0;
+    --crimson: #FF2D55;
+    --pink: #FF6B9D;
+    --white: #FFFFFF;
+    --dark: #1A0A00;
+    --reveal-pink: #FFF0F5;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #1a0a00 0%, #3d1a00 40%, #1a0a00 100%);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── CONFETTI CANVAS ── */
+  #confetti-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── MAIN WRAPPER ── */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 16px;
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+
+  /* ── PRIZE CARD ── */
+  .card {
+    background: linear-gradient(160deg, #fffbe6 0%, #fff3b0 50%, #ffe066 100%);
+    border: 4px solid var(--gold-dark);
+    border-radius: 24px;
+    box-shadow:
+      0 0 0 6px rgba(255,215,0,0.2),
+      0 0 50px rgba(255,165,0,0.5),
+      0 20px 60px rgba(0,0,0,0.6);
+    max-width: 480px;
+    width: 100%;
+    padding: 28px 22px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    animation: cardPop 0.7s cubic-bezier(0.175,0.885,0.32,1.275) both;
+  }
+
+  @keyframes cardPop {
+    from { transform: scale(0.5) rotate(-4deg); opacity: 0; }
+    to   { transform: scale(1) rotate(0deg);   opacity: 1; }
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 20px,
+      rgba(255,200,0,0.06) 20px,
+      rgba(255,200,0,0.06) 40px
+    );
+    pointer-events: none;
+  }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--crimson), #ff6b00);
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    padding: 5px 14px;
+    border-radius: 30px;
+    margin-bottom: 14px;
+    animation: pulse 1.4s infinite;
+    box-shadow: 0 4px 14px rgba(255,45,85,0.5);
+  }
+
+  @keyframes pulse {
+    0%,100% { transform: scale(1); box-shadow: 0 4px 14px rgba(255,45,85,0.5); }
+    50%      { transform: scale(1.06); box-shadow: 0 6px 22px rgba(255,45,85,0.8); }
+  }
+
+  /* ── HEADLINE ── */
+  .headline {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 8vw, 62px);
+    color: var(--dark);
+    line-height: 1;
+    letter-spacing: 2px;
+    text-shadow: 3px 3px 0 rgba(255,165,0,0.5);
+    margin-bottom: 6px;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .emoji-row {
+    font-size: 32px;
+    margin-bottom: 14px;
+    animation: wiggle 1s infinite;
+    display: block;
+  }
+
+  @keyframes wiggle {
+    0%,100% { transform: rotate(-3deg); }
+    50%      { transform: rotate(3deg); }
+  }
+
+  /* ── SUBTEXT ── */
+  .subtext {
+    font-size: clamp(14px, 4vw, 17px);
+    font-weight: 700;
+    color: #5a3a00;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+
+  /* ── PRIZE INFO BOX ── */
+  .info-box {
+    background: rgba(255,255,255,0.55);
+    border: 2px dashed var(--gold-dark);
+    border-radius: 14px;
+    padding: 14px 20px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: #4a2800;
+    text-align: left;
+    line-height: 1.9;
+  }
+
+  .info-box .label { font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ── TIMER ── */
+  .timer-bar-wrap {
+    margin-bottom: 22px;
+  }
+
+  .timer-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--crimson);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  #countdown-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+  }
+
+  .timer-bar {
+    height: 14px;
+    background: #ffe0a0;
+    border-radius: 30px;
+    overflow: hidden;
+    border: 2px solid var(--gold-dark);
+  }
+
+  #timer-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ff2d55, #ff6b00, #ffd700);
+    border-radius: 30px;
+    transition: width 1s linear;
+    position: relative;
+  }
+
+  #timer-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 40px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5));
+    animation: shimmer 1s infinite;
+  }
+
+  @keyframes shimmer {
+    0%   { opacity: 0; }
+    50%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* ── CLAIM BUTTON ── */
+  #claim-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff2d55 0%, #ff6b00 100%);
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(22px, 6vw, 28px);
+    letter-spacing: 2px;
+    padding: 18px 24px;
+    border: none;
+    border-radius: 60px;
+    cursor: pointer;
+    box-shadow: 0 8px 28px rgba(255,45,85,0.5), 0 3px 0 rgba(0,0,0,0.2);
+    transition: transform 0.15s, box-shadow 0.15s;
+    margin-bottom: 14px;
+    width: 100%;
+    min-height: 60px;
+    position: relative;
+    overflow: hidden;
+    touch-action: manipulation;
+    -webkit-appearance: none;
+    appearance: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #claim-btn:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 14px 36px rgba(255,45,85,0.6), 0 3px 0 rgba(0,0,0,0.2);
+  }
+
+  #claim-btn:active { transform: scale(0.97); }
+
+  #claim-btn::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -60%;
+    width: 40%; height: 200%;
+    background: rgba(255,255,255,0.25);
+    transform: skewX(-20deg);
+    animation: btnShine 2.5s infinite;
+  }
+
+  @keyframes btnShine {
+    0%   { left: -60%; }
+    100% { left: 150%; }
+  }
+
+  .fine-print {
+    font-size: 11px;
+    color: #8a6a40;
+    line-height: 1.6;
+  }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials {
+    margin-top: 20px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .testi {
+    background: rgba(255,255,255,0.5);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 11.5px;
+    color: #5a3a00;
+    font-weight: 600;
+    border: 1px solid rgba(255,200,0,0.4);
+    text-align: left;
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .testi .stars { color: #ffa500; font-size: 12px; }
+  .testi .name { font-weight: 900; font-size: 12px; }
+  .testi .testi-quote { margin-top: 3px; font-style: italic; }
+  .testi { transition: opacity 0.4s ease; }
+
+  /* ── LOADING SCREEN ── */
+  #loading-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .loading-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--dark);
+    letter-spacing: 2px;
+  }
+
+  .spinner-ring {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    border: 8px solid rgba(255,165,0,0.2);
+    border-top-color: var(--gold-dark);
+    border-right-color: var(--crimson);
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-bar-wrap {
+    width: 100%;
+    height: 18px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 30px;
+    border: 2px solid var(--gold-dark);
+    overflow: hidden;
+  }
+
+  #loading-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ffd700, #ff6b00, #ff2d55);
+    border-radius: 30px;
+    transition: width 0.4s ease;
+  }
+
+  #loading-msg {
+    font-size: 16px;
+    font-weight: 800;
+    color: #5a3a00;
+    min-height: 24px;
+    text-align: center;
+  }
+
+  /* ── REVEAL SCREEN ── */
+  #reveal-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    animation: revealIn 0.6s cubic-bezier(0.175,0.885,0.32,1.275) both;
+  }
+
+  @keyframes revealIn {
+    from { transform: scale(0.6); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+  .reveal-emoji { font-size: 60px; animation: heartBeat 1s infinite; }
+
+  @keyframes heartBeat {
+    0%,100% { transform: scale(1); }
+    25%      { transform: scale(1.15); }
+    50%      { transform: scale(1); }
+    75%      { transform: scale(1.1); }
+  }
+
+  .april-fools-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 10vw, 72px);
+    background: linear-gradient(135deg, var(--crimson), var(--pink), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 3px;
+    line-height: 1;
+  }
+
+  .love-message {
+    font-size: 18px;
+    font-weight: 800;
+    color: #8a1a3a;
+    line-height: 1.6;
+    max-width: 360px;
+  }
+
+  .love-message .highlight {
+    display: block;
+    font-size: 22px;
+    color: var(--crimson);
+  }
+
+  .closing {
+    font-size: 14px;
+    color: #9a5a7a;
+    font-style: italic;
+    font-weight: 700;
+    background: rgba(255,182,193,0.2);
+    border-radius: 12px;
+    padding: 12px 20px;
+    border: 1px solid rgba(255,150,180,0.4);
+    max-width: 360px;
+    line-height: 1.7;
+  }
+
+  .floating-hearts {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .heart-particle {
+    position: absolute;
+    bottom: -60px;
+    font-size: 24px;
+    animation: floatHeart linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes floatHeart {
+    0%   { transform: translateY(0) rotate(0deg) scale(0.5); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 0.8; }
+    100% { transform: translateY(-110vh) rotate(360deg) scale(1.2); opacity: 0; }
+  }
+
+  /* ── WINNER COUNT ── */
+  .winner-count {
+    font-size: 12px;
+    color: #8a6a40;
+    margin-top: -10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    justify-content: center;
+  }
+
+  .live-dot {
+    width: 7px; height: 7px;
+    background: #00c853;
+    border-radius: 50%;
+    animation: liveDot 1s infinite;
+    display: inline-block;
+  }
+
+  @keyframes liveDot {
+    0%,100% { opacity: 1; } 50% { opacity: 0; }
+  }
+
+  /* ── REVEAL CARD BG ── */
+  #reveal-screen .reveal-card-bg {
+    background: linear-gradient(160deg, #fff0f5, #ffe4f0, #ffd6e8);
+    border-radius: 20px;
+    padding: 28px 24px;
+    border: 2px solid rgba(255,150,180,0.5);
+    box-shadow: 0 8px 30px rgba(255,100,150,0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+  }
+
+  /* ── T&C MODAL ── */
+  #tnc-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    animation: fadeInMsg 0.3s ease both;
+  }
+
+  #tnc-modal {
+    background: #fff;
+    border-radius: 18px;
+    max-width: 460px;
+    width: 100%;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    animation: cardPop 0.4s cubic-bezier(0.175,0.885,0.32,1.275) both;
+  }
+
+  .tnc-header {
+    background: linear-gradient(135deg, #1a0a00, #3d1a00);
+    padding: 18px 22px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .tnc-header h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--gold);
+    letter-spacing: 1.5px;
+  }
+
+  .tnc-header span {
+    font-size: 11px;
+    color: rgba(255,215,0,0.6);
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .tnc-body {
+    padding: 18px 20px;
+    overflow-y: auto;
+    flex: 1;
+    font-size: 12px;
+    color: #333;
+    line-height: 1.75;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tnc-body h3 {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #1a0a00;
+    margin: 14px 0 4px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .tnc-body h3:first-child { margin-top: 0; }
+
+  .tnc-body p { margin-bottom: 6px; color: #444; }
+
+  .tnc-footer {
+    padding: 14px 20px 18px;
+    border-top: 1px solid #eee;
+    flex-shrink: 0;
+    background: #fafafa;
+  }
+
+  .tnc-agree-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    cursor: pointer;
+  }
+
+  .tnc-agree-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: #ff2d55;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .tnc-agree-row label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #333;
+    cursor: pointer;
+    line-height: 1.5;
+  }
+
+  #tnc-proceed-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #ff2d55, #ff6b00);
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    padding: 14px;
+    border: none;
+    border-radius: 50px;
+    cursor: not-allowed;
+    opacity: 0.4;
+    transition: opacity 0.3s, transform 0.15s, box-shadow 0.15s;
+    touch-action: manipulation;
+    -webkit-appearance: none;
+  }
+
+  #tnc-proceed-btn.active {
+    opacity: 1;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255,45,85,0.45);
+  }
+
+  #tnc-proceed-btn.active:active { transform: scale(0.97); }
+
+  /* ── PRIZE TICKET ── */
+  #prize-ticket {
+    width: 100%;
+    margin-top: 4px;
+    filter: drop-shadow(0 8px 24px rgba(180,60,120,0.3));
+    animation: fadeInMsg 0.6s 0.3s ease both;
+  }
+
+  .ticket-inner {
+    background: linear-gradient(145deg, #fff8f0 0%, #fff0f8 100%);
+    border-radius: 16px;
+    border: 2px solid rgba(255,150,180,0.4);
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .ticket-top {
+    background: linear-gradient(135deg, #2d0a1a 0%, #6b1a3a 100%);
+    padding: 16px 18px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .ticket-logo { font-size: 30px; flex-shrink: 0; }
+
+  .ticket-title-block { text-align: left; }
+
+  .ticket-label {
+    font-size: 9px;
+    letter-spacing: 2.5px;
+    color: rgba(255,215,0,0.7);
+    font-weight: 800;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .ticket-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    line-height: 1;
+    text-shadow: 0 0 20px rgba(255,215,0,0.4);
+  }
+
+  .ticket-sub {
+    font-size: 10px;
+    color: rgba(255,180,200,0.8);
+    font-weight: 700;
+    margin-top: 3px;
+    letter-spacing: 1px;
+  }
+
+  .ticket-divider {
+    display: flex;
+    align-items: center;
+    position: relative;
+    margin: 0;
+  }
+
+  .ticket-notch {
+    width: 16px; height: 16px;
+    background: linear-gradient(135deg, #1a0a00, #3d1a00);
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+    margin: -8px 0;
+  }
+
+  .ticket-notch.left  { margin-left: -8px; }
+  .ticket-notch.right { margin-right: -8px; }
+
+  .ticket-dash-line {
+    flex: 1;
+    border-top: 2px dashed rgba(255,150,180,0.4);
+    margin: 0 4px;
+  }
+
+  .ticket-perks {
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .perk {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,150,180,0.07);
+    border-radius: 10px;
+    padding: 9px 12px;
+    border: 1px solid rgba(255,150,180,0.18);
+  }
+
+  .perk-icon { font-size: 22px; flex-shrink: 0; }
+
+  .perk-text { flex: 1; text-align: left; }
+
+  .perk-name {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #6b1a3a;
+    text-transform: uppercase;
+  }
+
+  .perk-desc {
+    font-size: 10.5px;
+    color: #a06080;
+    font-weight: 600;
+    margin-top: 1px;
+    line-height: 1.4;
+  }
+
+  .perk-qty {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--crimson);
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .ticket-footer {
+    padding: 10px 18px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ticket-barcode { text-align: left; }
+
+  .barcode-bars {
+    display: flex;
+    gap: 2px;
+    height: 36px;
+    align-items: flex-end;
+    margin-bottom: 4px;
+  }
+
+  .barcode-bars span {
+    display: inline-block;
+    width: 3px;
+    background: #2d0a1a;
+    border-radius: 1px;
+  }
+
+  .barcode-bars span:nth-child(odd)  { height: 100%; }
+  .barcode-bars span:nth-child(3n)   { height: 70%; width: 2px; }
+  .barcode-bars span:nth-child(5n)   { height: 85%; width: 4px; }
+  .barcode-bars span:nth-child(7n)   { height: 55%; }
+
+  .barcode-num {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: #6b1a3a;
+    font-weight: 800;
+  }
+
+  .ticket-stamp { flex-shrink: 0; }
+
+  .stamp-circle {
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,45,85,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-15deg);
+    background: rgba(255,45,85,0.04);
+    box-shadow: 0 0 0 1px rgba(255,45,85,0.2);
+  }
+
+  .stamp-text {
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: rgba(255,45,85,0.7);
+    text-align: center;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  .ticket-fine {
+    text-align: center;
+    font-size: 9.5px;
+    color: #c090a0;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 0 18px 12px;
+  }
+
+  /* ── DOWNLOAD BUTTON ── */
+  #download-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #6b1a3a, #ff2d55);
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    padding: 15px 20px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255,45,85,0.35);
+    margin-top: 4px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    touch-action: manipulation;
+    -webkit-appearance: none;
+    animation: fadeInMsg 0.5s 0.5s ease both;
+    opacity: 0;
+    animation-fill-mode: both;
+  }
+
+  #download-btn:active { transform: scale(0.97); }
+
+  @keyframes fadeInMsg {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 400px) {
+    .card { padding: 20px 16px 20px; border-radius: 18px; }
+    .emoji-row { font-size: 26px; }
+    .info-box { padding: 10px 14px; font-size: 12px; }
+    .testimonials { flex-direction: column; }
+    .testi { min-width: unset; }
+    .love-message { font-size: 16px; }
+    .love-message .highlight { font-size: 19px; }
+    .closing { font-size: 13px; }
+    .april-fools-text { font-size: 40px; }
+    .reveal-emoji { font-size: 48px; }
+  }
+
+  @media (max-height: 700px) {
+    .card { padding: 18px 20px; }
+    .badge { margin-bottom: 8px; }
+    .emoji-row { font-size: 22px; margin-bottom: 6px; }
+    .info-box { margin-bottom: 12px; }
+    .timer-bar-wrap { margin-bottom: 14px; }
+    .testimonials { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<div class="floating-hearts" id="floating-hearts"></div>
+
+<div class="wrapper">
+  <div class="card">
+
+    <!-- ══ MAIN PRIZE SCREEN ══ -->
+    <div id="main-screen">
+      <div class="badge">⚡ OFFICIAL NOTIFICATION ⚡</div>
+      <span class="emoji-row">🎊 🏆 🎊</span>
+      <h1 class="headline">CONGRATULATIONS!!!</h1>
+      <p class="subtext">You have been randomly selected as today's <strong>GRAND PRIZE WINNER!</strong></p>
+
+      <div class="info-box">
+        <div><span class="label">Prize ID:</span> GF-LOVE-2026</div>
+        <div><span class="label">Winner Status:</span> ✅ VERIFIED &amp; CONFIRMED</div>
+        <div><span class="label">Prize Value:</span> Priceless ∞</div>
+        <div><span class="label">Selection:</span> Random Draw #7,419</div>
+      </div>
+
+      <div class="timer-bar-wrap">
+        <div class="timer-label">
+          <span>⚠️ Claim expires in:</span>
+          <span id="countdown-num">60</span>
+        </div>
+        <div class="timer-bar">
+          <div id="timer-fill"></div>
+        </div>
+      </div>
+
+      <button id="claim-btn" onclick="startClaim()">🎁 CLAIM YOUR PRIZE</button>
+
+      <div id="expired-msg" style="display:none; background:rgba(255,60,60,0.1); border:1.5px solid rgba(255,80,80,0.35); border-radius:12px; padding:12px 16px; margin-bottom:10px; font-size:13px; color:#8a1a1a; font-weight:700; line-height:1.6;">
+        ⏰ <strong>Your claim window has closed.</strong><br>
+        Your referral link has expired. Please ask your <strong>referrer</strong> to send you a new invite link to unlock a fresh claim window.<br>
+        <span style="font-size:11px; color:#b05050; font-weight:600;">Referral links are single-use and expire after 60 seconds for security.</span>
+      </div>
+
+      <div class="winner-count">
+        <span class="live-dot"></span>
+        <span>1,247 winners claimed prizes today</span>
+      </div>
+
+      <p class="fine-print" style="margin-top:10px">
+        By clicking "Claim Your Prize" you agree to receive something absolutely wonderful.<br>
+        No purchase necessary. Void where prohibited by logic.
+      </p>
+
+      <div class="testimonials">
+        <div class="testi" id="testi-0">
+          <div class="stars">★★★★★</div>
+          <div class="name">Loading…</div>
+          <div class="testi-quote"></div>
+        </div>
+        <div class="testi" id="testi-1">
+          <div class="stars">★★★★★</div>
+          <div class="name">Loading…</div>
+          <div class="testi-quote"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ LOADING SCREEN ══ -->
+    <div id="loading-screen">
+      <div class="loading-title">Processing Prize…</div>
+      <div class="spinner-ring"></div>
+      <div class="loading-bar-wrap">
+        <div id="loading-fill"></div>
+      </div>
+      <div id="loading-msg">Initializing prize vault…</div>
+    </div>
+
+    <!-- ══ REVEAL SCREEN ══ -->
+    <div id="reveal-screen">
+      <div class="reveal-emoji">😜</div>
+      <div class="april-fools-text">APRIL FOOLS!</div>
+      <div class="reveal-card-bg">
+        <div style="font-size:48px">❤️</div>
+        <div class="love-message">
+          But seriously…
+          <span class="highlight">You've won a lifetime supply<br>of my love! 💕</span>
+        </div>
+        <div class="closing">
+          Non-refundable. Non-transferable.<br>
+          Comes with unlimited hugs, free<br>
+          midnight snacks, and zero return policy. 🤗
+        </div>
+      </div>
+
+      <!-- TICKET -->
+      <div id="prize-ticket">
+        <div class="ticket-inner">
+          <div class="ticket-top">
+            <div class="ticket-logo">🎟️</div>
+            <div class="ticket-title-block">
+              <div class="ticket-label">OFFICIAL PRIZE CERTIFICATE</div>
+              <div class="ticket-title">UNLIMITED LOVE PASS</div>
+              <div class="ticket-sub">GF-LOVE-2026 &nbsp;•&nbsp; No Expiry</div>
+            </div>
+          </div>
+
+          <div class="ticket-divider">
+            <div class="ticket-notch left"></div>
+            <div class="ticket-dash-line"></div>
+            <div class="ticket-notch right"></div>
+          </div>
+
+          <div class="ticket-perks">
+            <div class="perk">
+              <span class="perk-icon">🤗</span>
+              <div class="perk-text">
+                <div class="perk-name">UNLIMITED HUGS</div>
+                <div class="perk-desc">Redeemable anytime, anywhere, no questions asked</div>
+              </div>
+              <div class="perk-qty">∞</div>
+            </div>
+            <div class="perk">
+              <span class="perk-icon">🍕</span>
+              <div class="perk-text">
+                <div class="perk-name">FREE SNACKS</div>
+                <div class="perk-desc">Midnight cravings included, delivery optional</div>
+              </div>
+              <div class="perk-qty">∞</div>
+            </div>
+            <div class="perk">
+              <span class="perk-icon">💋</span>
+              <div class="perk-text">
+                <div class="perk-name">KISSES ON DEMAND</div>
+                <div class="perk-desc">Forehead, cheek & all varieties. Always in stock</div>
+              </div>
+              <div class="perk-qty">∞</div>
+            </div>
+          </div>
+
+          <div class="ticket-divider">
+            <div class="ticket-notch left"></div>
+            <div class="ticket-dash-line"></div>
+            <div class="ticket-notch right"></div>
+          </div>
+
+          <div class="ticket-footer">
+            <div class="ticket-barcode">
+              <div class="barcode-bars">
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="barcode-num">GF-2026-LOVE-∞</div>
+            </div>
+            <div class="ticket-stamp">
+              <div class="stamp-circle">
+                <div class="stamp-text">CERTIFIED<br>GENUINE<br>LOVE</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ticket-fine">
+            Valid forever • Non-transferable • Send to partner to redeem
+          </div>
+        </div>
+      </div>
+
+      <button id="download-btn" onclick="downloadTicket()">
+        💾 Download Your Ticket
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ TERMS & CONDITIONS MODAL ══ -->
+<div id="tnc-overlay">
+  <div id="tnc-modal">
+    <div class="tnc-header">
+      <h2>📄 Terms &amp; Conditions</h2>
+      <span>GF-LOVE-2026 • v4.1.0</span>
+    </div>
+    <div class="tnc-body">
+
+      <h3>1. Prize Eligibility</h3>
+      <p>This prize ("The Grand Prize") is awarded exclusively to one (1) verified winner per referral session. By proceeding, you confirm that you are the intended recipient of this notification and that you received this link directly from your referrer (hereinafter referred to as "The One Who Loves You Very Much").</p>
+      <p>Prize is non-transferable and may not be exchanged for cash, cryptocurrency, or any other item of monetary value. The prize is, however, priceless by nature and has been independently appraised as such.</p>
+
+      <h3>2. Nature of the Prize</h3>
+      <p>Winner acknowledges that the Grand Prize is of an intangible, emotional, and ongoing nature. GF-LOVE-2026 reserves the right to deliver said prize in the form of hugs, quality time, reassuring texts, hand-holding, snack runs, forehead kisses, and/or other non-refundable acts of affection at any time, including but not limited to: 2:00 AM, national holidays, and inconvenient moments during TV shows.</p>
+      <p>Winner irrevocably waives the right to complain when prize delivery involves cold feet making contact with winner's legs during sleep.</p>
+
+      <h3>3. Claim Window & Referral Policy</h3>
+      <p>Each referral link is valid for sixty (60) seconds from the moment of page load. This urgency is entirely intentional and legally binding. Failure to claim within the window requires the winner to contact their referrer for a new link. The referrer is not required to explain why they are smiling.</p>
+      <p>Referral links are single-use and encoded with proprietary technology (love). Attempts to share your link with third parties will result in the prize being redirected exclusively back to you anyway, because that's how this works.</p>
+
+      <h3>4. Obligations of the Winner</h3>
+      <p>Upon claiming the Grand Prize, the winner agrees to the following obligations with no expiry date:</p>
+      <p>a) Accepting spontaneous compliments without immediately deflecting them. &nbsp;b) Allowing the referrer to take the last fry on occasion. &nbsp;c) Acknowledging that "we need to talk" sometimes just means "I saw a funny video." &nbsp;d) Permitting the referrer to hog the blanket at least three (3) nights per week.</p>
+
+      <h3>5. Limitation of Liability</h3>
+      <p>GF-LOVE-2026 ("The Referrer") shall not be held liable for any side effects resulting from prize delivery, including but not limited to: excessive happiness, uncontrollable smiling, the sudden urge to share memes, or general feelings of being extremely loved. These symptoms are expected and are considered a feature, not a bug.</p>
+      <p>In the event of a dispute, all matters shall be resolved through a hug lasting no fewer than five (5) seconds, as certified by an independent third party (a cat, if available).</p>
+
+      <h3>6. Duration</h3>
+      <p>The Grand Prize (ref: GF-LOVE-2026) is issued for an indefinite term with automatic renewal. There is no cancellation policy. The referrer reserves the right to keep loving the winner without prior notice, retroactively and into the foreseeable future.</p>
+
+      <h3>7. Governing Jurisdiction</h3>
+      <p>These terms are governed by the principles of sincerity, warmth, and the occasional dramatic gesture. Any and all legal challenges must be submitted in the form of a handwritten note delivered with snacks.</p>
+
+      <p style="margin-top:14px; font-size:11px; color:#aaa;">Last updated: April 1, 2026 &nbsp;•&nbsp; Document ID: TNC-GFL-2026-AF &nbsp;•&nbsp; By proceeding you confirm you have read, understood, and secretly smiled at at least one section of this document.</p>
+    </div>
+    <div class="tnc-footer">
+      <div class="tnc-agree-row" onclick="toggleAgree()">
+        <input type="checkbox" id="tnc-checkbox">
+        <label for="tnc-checkbox">I have read and agree to the Terms &amp; Conditions and confirm I am the intended prize recipient.</label>
+      </div>
+      <button id="tnc-proceed-btn" onclick="proceedAfterTnc()">PROCEED TO CLAIM →</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+// ── DRAW TICKET ON CANVAS ──
+function downloadTicket() {
+  const btn = document.getElementById('download-btn');
+  btn.textContent = '⏳ Preparing ticket…';
+  btn.style.opacity = '0.7';
+  btn.style.pointerEvents = 'none';
+
+  const W = 900, H = 520;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const c = canvas.getContext('2d');
+
+  const gold        = '#FFD700';
+  const goldDark    = '#FFA500';
+  const crimson     = '#FF2D55';
+  const darkBg      = '#2d0a1a';
+  const midBg       = '#6b1a3a';
+  const pinkLight   = '#fff0f8';
+  const pinkMid     = '#ffe4f0';
+  const textDark    = '#2d0a1a';
+  const textMid     = '#6b1a3a';
+  const textSoft    = '#a06080';
+
+  // ── BACKGROUND ──
+  const bgGrad = c.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, '#fff8f0');
+  bgGrad.addColorStop(0.5, pinkLight);
+  bgGrad.addColorStop(1, pinkMid);
+  roundRect(c, 0, 0, W, H, 28, bgGrad);
+
+  // Border
+  c.strokeStyle = 'rgba(255,150,180,0.5)';
+  c.lineWidth = 4;
+  roundRectStroke(c, 2, 2, W-4, H-4, 26);
+
+  // ── HEADER BAND ──
+  const hdrGrad = c.createLinearGradient(0, 0, W, 0);
+  hdrGrad.addColorStop(0, darkBg);
+  hdrGrad.addColorStop(1, midBg);
+  roundRect(c, 0, 0, W, 130, 28, hdrGrad);
+  c.fillStyle = hdrGrad;
+  c.fillRect(0, 90, W, 40); // flatten bottom corners of header
+
+  // Ticket emoji
+  c.font = '56px serif';
+  c.fillText('🎟️', 36, 94);
+
+  // OFFICIAL PRIZE CERTIFICATE label
+  c.fillStyle = 'rgba(255,215,0,0.65)';
+  c.font = 'bold 13px Arial';
+  c.letterSpacing = '3px';
+  c.fillText('OFFICIAL PRIZE CERTIFICATE', 112, 42);
+
+  // UNLIMITED LOVE PASS title
+  const titleGrad = c.createLinearGradient(110, 0, 700, 0);
+  titleGrad.addColorStop(0, gold);
+  titleGrad.addColorStop(1, goldDark);
+  c.fillStyle = titleGrad;
+  c.font = 'bold 52px Arial Black, Arial';
+  c.fillText('UNLIMITED LOVE PASS', 112, 96);
+
+  // Sub label
+  c.fillStyle = 'rgba(255,180,200,0.8)';
+  c.font = 'bold 13px Arial';
+  c.fillText('GF-LOVE-2026   •   No Expiry   •   Issued April 1, 2026', 112, 122);
+
+  // ── DIVIDER ──
+  dashedLine(c, 0, 148, W, 148, 'rgba(255,150,180,0.5)');
+  // Notch circles
+  circle(c, 0, 148, 14, '#fff8f0');
+  circle(c, W, 148, 14, '#fff8f0');
+
+  // ── PERKS ──
+  const perks = [
+    { icon: '🤗', name: 'UNLIMITED HUGS',    desc: 'Redeemable anytime, anywhere, no questions asked' },
+    { icon: '🍕', name: 'FREE SNACKS',        desc: 'Midnight cravings included, delivery optional'    },
+    { icon: '💋', name: 'KISSES ON DEMAND',   desc: 'Forehead, cheek & all varieties. Always in stock' },
+  ];
+
+  perks.forEach((p, i) => {
+    const y = 170 + i * 88;
+    // Perk card bg
+    roundRect(c, 28, y, W - 56, 72, 12, 'rgba(255,150,180,0.08)');
+    c.strokeStyle = 'rgba(255,150,180,0.22)';
+    c.lineWidth = 1.5;
+    roundRectStroke(c, 28, y, W - 56, 72, 12);
+
+    // Icon
+    c.font = '36px serif';
+    c.fillText(p.icon, 52, y + 46);
+
+    // Name
+    c.fillStyle = textMid;
+    c.font = 'bold 15px Arial';
+    c.fillText(p.name, 108, y + 28);
+
+    // Desc
+    c.fillStyle = textSoft;
+    c.font = '13px Arial';
+    c.fillText(p.desc, 108, y + 50);
+
+    // ∞
+    const infGrad = c.createLinearGradient(0, y, 0, y + 72);
+    infGrad.addColorStop(0, crimson);
+    infGrad.addColorStop(1, '#ff6b00');
+    c.fillStyle = infGrad;
+    c.font = 'bold 44px Arial Black, Arial';
+    c.textAlign = 'right';
+    c.fillText('∞', W - 44, y + 50);
+    c.textAlign = 'left';
+  });
+
+  // ── DIVIDER ──
+  dashedLine(c, 0, 440, W, 440, 'rgba(255,150,180,0.5)');
+  circle(c, 0, 440, 14, '#fff8f0');
+  circle(c, W, 440, 14, '#fff8f0');
+
+  // ── BARCODE SECTION ──
+  const barWidths = [3,2,4,2,3,2,3,4,2,3,2,4,3,2,4,3,2,3,4,2,3,2,3,4,2,3];
+  let bx = 40;
+  barWidths.forEach((w, i) => {
+    const bh = i % 3 === 0 ? 54 : i % 5 === 0 ? 42 : 50;
+    c.fillStyle = i % 2 === 0 ? textDark : 'transparent';
+    if (i % 2 === 0) c.fillRect(bx, 458, w, bh);
+    bx += w + 2;
+  });
+  c.fillStyle = textMid;
+  c.font = 'bold 11px Arial';
+  c.fillText('GF-2026-LOVE-∞', 40, 520);
+
+  // ── STAMP ──
+  const cx2 = W - 100, cy2 = 476;
+  c.save();
+  c.translate(cx2, cy2);
+  c.rotate(-0.26);
+  c.strokeStyle = 'rgba(255,45,85,0.55)';
+  c.lineWidth = 3;
+  c.beginPath();
+  c.arc(0, 0, 52, 0, Math.PI * 2);
+  c.stroke();
+  c.strokeStyle = 'rgba(255,45,85,0.25)';
+  c.lineWidth = 1;
+  c.beginPath();
+  c.arc(0, 0, 46, 0, Math.PI * 2);
+  c.stroke();
+  c.fillStyle = 'rgba(255,45,85,0.65)';
+  c.font = 'bold 10px Arial';
+  c.textAlign = 'center';
+  c.fillText('CERTIFIED', 0, -12);
+  c.fillText('GENUINE', 0, 2);
+  c.fillText('LOVE ❤️', 0, 16);
+  c.textAlign = 'left';
+  c.restore();
+
+  // ── FINE PRINT ──
+  c.fillStyle = 'rgba(160,96,128,0.7)';
+  c.font = '11px Arial';
+  c.textAlign = 'center';
+  c.fillText('Valid forever  •  Non-transferable  •  Send to partner to redeem', W / 2, H - 8);
+  c.textAlign = 'left';
+
+  // ── DOWNLOAD ──
+  canvas.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Unlimited-Love-Pass-GF2026.png';
+    a.click();
+    URL.revokeObjectURL(url);
+    btn.textContent = '✅ Ticket Downloaded!';
+    btn.style.opacity = '1';
+    btn.style.pointerEvents = 'auto';
+    btn.style.background = 'linear-gradient(135deg, #00b09b, #00c853)';
+    setTimeout(() => {
+      btn.textContent = '💾 Download Your Ticket';
+      btn.style.background = 'linear-gradient(135deg, #6b1a3a, #ff2d55)';
+    }, 3000);
+  }, 'image/png');
+}
+
+// ── CANVAS HELPERS ──
+function roundRect(ctx, x, y, w, h, r, fill) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+}
+
+function roundRectStroke(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+  ctx.stroke();
+}
+
+function dashedLine(ctx, x1, y1, x2, y2, color) {
+  ctx.save();
+  ctx.setLineDash([10, 8]);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+function circle(ctx, x, y, r, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+// ── CONFETTI ENGINE ──
+(function(){
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, pieces = [];
+  const colors = ['#FFD700','#FF2D55','#FF6B9D','#FFA500','#FFFFFF','#FF6B00','#FFE066'];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function makePiece() {
+    return {
+      x: Math.random() * W,
+      y: -10,
+      r: Math.random() * 7 + 4,
+      d: Math.random() * 8 + 2,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      tilt: Math.random() * 10 - 5,
+      tiltSpeed: (Math.random() * 0.1) + 0.02,
+      tiltAngle: 0,
+      shape: Math.random() > 0.5 ? 'rect' : 'circle'
+    };
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    if (pieces.length < 140) pieces.push(makePiece());
+    pieces.forEach((p, i) => {
+      ctx.beginPath();
+      p.tiltAngle += p.tiltSpeed;
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = 0.85;
+      if (p.shape === 'circle') {
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      } else {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.tiltAngle);
+        ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r);
+        ctx.restore();
+        ctx.globalAlpha = 0;
+      }
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      p.y += p.d;
+      p.x += Math.sin(p.tiltAngle) * 1.5;
+      p.tilt = Math.sin(p.tiltAngle) * 12;
+
+      if (p.y > H + 20) pieces.splice(i, 1);
+    });
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+  draw();
+})();
+
+// ── ROTATING TESTIMONIALS ──
+const allTestis = [
+  { name: "Mariana T.", quote: "\"I couldn't believe it was real! Best day ever! 😭\"" },
+  { name: "Jake R.", quote: '"Won on my first try. Life = changed. 🤯"' },
+  { name: "Sofia L.", quote: '"Thought it was a scam… nope. 100% legit prize! 🎉"' },
+  { name: "Carlos M.", quote: '"My friends didn\'t believe me. Screenshots saved! 📸"' },
+  { name: "Aisha K.", quote: '"Got notified while eating lunch. Nearly choked! 😂"' },
+  { name: "Ethan W.", quote: '"Zero effort. Maximum reward. 10/10 would win again."' },
+  { name: "Priya S.", quote: '"I screamed so loud my neighbour knocked. 😂❤️"' },
+  { name: "Luca B.", quote: '"The fastest I\'ve ever clicked a button in my life. 🏃"' },
+  { name: "Hana J.", quote: '"Claimed in 3 seconds flat. No hesitation needed! ⚡"' },
+  { name: "Diego F.", quote: '"Still can\'t stop smiling. This is unreal. 🥹"' },
+  { name: "Mei C.", quote: '"Already told my whole family. They\'re so jealous! 😎"' },
+  { name: "Omar A.", quote: '"Third time entering and finally WON. Don\'t give up! 🙌"' },
+  { name: "Bella R.", quote: '"Legitimately thought I was dreaming. Pinched myself 3x."' },
+  { name: "Tyler N.", quote: '"Best thing that happened to me this year. No contest. 🏆"' },
+  { name: "Yuna P.", quote: '"My jaw literally dropped. Called my mom immediately! 📞"' },
+];
+
+function shuffleArr(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let testiPool = shuffleArr(allTestis);
+let testiIndex = 0;
+// Make sure slot 0 and slot 1 never show the same person at init
+let lastShown = new Set();
+
+function getNext() {
+  let t = testiPool[testiIndex % testiPool.length];
+  testiIndex++;
+  if (testiIndex >= testiPool.length) { testiPool = shuffleArr(allTestis); testiIndex = 0; }
+  return t;
+}
+
+function updateTesti(slotId) {
+  const el = document.getElementById(slotId);
+  el.style.opacity = '0';
+  setTimeout(() => {
+    const t = getNext();
+    el.querySelector('.name').textContent = t.name;
+    el.querySelector('.testi-quote').textContent = t.quote;
+    el.style.opacity = '1';
+  }, 420);
+}
+
+// Init both slots immediately with a small stagger
+updateTesti('testi-0');
+setTimeout(() => updateTesti('testi-1'), 200);
+
+// Rotate every 5s, offset by 2.5s so they never change at the same moment
+setInterval(() => updateTesti('testi-0'), 5000);
+setTimeout(() => setInterval(() => updateTesti('testi-1'), 5000), 2500);
+
+// ── COUNTDOWN TIMER ──
+let timeLeft = 60;
+const fill = document.getElementById('timer-fill');
+const num  = document.getElementById('countdown-num');
+const claimBtn = document.getElementById('claim-btn');
+
+const timer = setInterval(() => {
+  timeLeft = Math.max(0, timeLeft - 1);
+  fill.style.width = (timeLeft / 60 * 100) + '%';
+  num.textContent = timeLeft;
+  if (timeLeft <= 10) num.style.color = '#ff0000';
+  if (timeLeft === 0) {
+    clearInterval(timer);
+    claimBtn.disabled = true;
+    claimBtn.style.background = 'linear-gradient(135deg, #999 0%, #666 100%)';
+    claimBtn.style.boxShadow = 'none';
+    claimBtn.style.cursor = 'not-allowed';
+    claimBtn.style.opacity = '0.6';
+    claimBtn.textContent = '❌ PRIZE EXPIRED';
+    claimBtn.onclick = null;
+
+    // Show expired message
+    const msg = document.getElementById('expired-msg');
+    msg.style.display = 'block';
+    msg.style.animation = 'fadeInMsg 0.5s ease both';
+  }
+}, 1000);
+
+// ── CLAIM FLOW ──
+const loadingMsgs = [
+  'Initializing prize vault…',
+  'Verifying your identity…',
+  'Unlocking the treasure chest…',
+  'Counting your confetti…',
+  'Wrapping your prize with care…',
+  'Almost there… 🎁',
+  'Preparing something special…',
+];
+
+function startClaim() {
+  // Show T&C modal first
+  const overlay = document.getElementById('tnc-overlay');
+  overlay.style.display = 'flex';
+}
+
+function toggleAgree() {
+  const cb = document.getElementById('tnc-checkbox');
+  const btn = document.getElementById('tnc-proceed-btn');
+  cb.checked = !cb.checked;
+  btn.classList.toggle('active', cb.checked);
+}
+
+function proceedAfterTnc() {
+  const cb = document.getElementById('tnc-checkbox');
+  if (!cb.checked) return;
+  document.getElementById('tnc-overlay').style.display = 'none';
+
+  clearInterval(timer);
+  document.getElementById('main-screen').style.display    = 'none';
+  document.getElementById('loading-screen').style.display = 'flex';
+
+  const lFill = document.getElementById('loading-fill');
+  const lMsg  = document.getElementById('loading-msg');
+  let pct = 0, msgIdx = 0;
+
+  const interval = setInterval(() => {
+    pct += Math.random() * 14 + 5;
+    if (pct > 100) pct = 100;
+    lFill.style.width = pct + '%';
+    lMsg.textContent = loadingMsgs[msgIdx % loadingMsgs.length];
+    msgIdx++;
+    if (pct >= 100) {
+      clearInterval(interval);
+      setTimeout(showReveal, 600);
+    }
+  }, 380);
+}
+
+// ── REVEAL ──
+function showReveal() {
+  document.getElementById('loading-screen').style.display = 'none';
+  document.getElementById('reveal-screen').style.display  = 'flex';
+  spawnHearts();
+}
+
+// ── FLOATING HEARTS ──
+function spawnHearts() {
+  const container = document.getElementById('floating-hearts');
+  const emojis = ['❤️','💕','💖','💗','💓','💞','🩷','😘','🥰'];
+  let count = 0;
+  const interval = setInterval(() => {
+    const el = document.createElement('div');
+    el.className = 'heart-particle';
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    const dur = (Math.random() * 4 + 4).toFixed(1);
+    const delay = (Math.random() * 2).toFixed(1);
+    el.style.animation = `floatHeart ${dur}s ${delay}s linear infinite`;
+    el.style.fontSize = (Math.random() * 18 + 18) + 'px';
+    container.appendChild(el);
+    count++;
+    if (count > 30) clearInterval(interval);
+  }, 100);
+}
+
+</script>
+</body>
+</html>
